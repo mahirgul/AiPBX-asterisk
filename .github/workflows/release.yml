@@ -126,7 +126,7 @@ jobs:
           LC_ALL=C sort -u manifest-*.tsv > MANIFEST.tsv
           rm -f manifest-*.tsv
 
-          files=(*.deb *.dsc *.tar.* *.diff MANIFEST.tsv LICENSE signing-public.pem 2016_opus_plc.patch)
+          files=(*.deb *.tar *.diff MANIFEST.tsv LICENSE signing-public.pem 2016_opus_plc.patch)
           LC_ALL=C sha256sum "${files[@]}" > SHA256SUMS
 
           umask 077
@@ -153,5 +153,5 @@ jobs:
 
           - **Auto-yields to Ubuntu SRUs:** \`1:22.5.2~dfsg+~cs6.15.60671435-1ubuntu0~aipbx1\` strictly sorts below \`-1ubuntu0.1\`, so standard \`apt upgrade\` seamlessly replaces it the moment Ubuntu ships an official SRU or security update (no \`apt-mark hold\`).
           - **Verified in CI on amd64 & arm64:** Passes live Asterisk G.722 ↔ alaw SSRC/seqno jump tests and \`MixMonitor\` + \`JITTERBUFFER(adaptive)\` tests.
-          - **GPL-2.0 source included:** Corresponding \`.dsc\`, \`.orig.tar.*\`, \`.debian.tar.*\`, and \`2016_opus_plc.patch.diff\` are attached alongside the Ed25519-signed \`SHA256SUMS\`." \
+          - **GPL-2.0 source included:** Complete corresponding Debian source package (\`asterisk-22.5.2-ubuntu2604-aipbx1-source.tar\`) and \`2016_opus_plc.patch.diff\` are attached alongside the Ed25519-signed \`SHA256SUMS\`." \
             --latest

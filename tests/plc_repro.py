@@ -422,6 +422,8 @@ def run_call(
     finally:
         stop_ev.set()
         t_uas.join(timeout=3.0)
+        if 't_rtp' in locals():
+            t_rtp.join(timeout=2.0)
         for s in (uac_sip, uas_sip, uac_rtp, uas_rtp):
             s.close()
 

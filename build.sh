@@ -98,7 +98,12 @@ if $WITH_SOURCE; then
     QUILT_PATCHES=debian/patches quilt pop -a
     cd "$WORK"
     dpkg-source -b src
-    cp -v "$WORK"/asterisk_*ubuntu0~aipbx*.dsc "$WORK"/asterisk_*.orig*.tar.* "$WORK"/asterisk_*ubuntu0~aipbx*.debian.tar.* "$OUT_ABS/"
+    # Bundle corresponding GPL-2.0 source package in a single tar so original Debian
+    # filenames containing ~ and + are preserved intact across GitHub Releases.
+    tar -cf "$OUT_ABS/asterisk-22.5.2-ubuntu2604-aipbx1-source.tar" \
+        asterisk_*ubuntu0~aipbx*.dsc \
+        asterisk_*.orig*.tar.* \
+        asterisk_*ubuntu0~aipbx*.debian.tar.*
     cd "$WORK/src"
 fi
 
@@ -119,9 +124,12 @@ for deb in asterisk_*.deb asterisk-*.deb; do
     ver="$(dpkg-deb -f "$deb" Version)"
     deb_arch="$(dpkg-deb -f "$deb" Architecture)"
     [[ "$ver" == "$PATCHED_VERSION" ]] || { echo "Unexpected version in $deb: $ver" >&2; exit 1; }
-    cp "$deb" "$OUT_ABS/$deb"
+    # Use GitHub-Release-safe filenames (no ~ or + that GitHub rewrites to . / %2B);
+    # dpkg/apt read the exact Debian version from the .deb internal control metadata.
+    safe_deb="${pkg}_22.5.2-ubuntu2604-aipbx1_${deb_arch}.deb"
+    cp "$deb" "$OUT_ABS/$safe_deb"
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-        "$STOCK_VERSION" "$PATCHED_VERSION" "$OS_ID" "$OS_VER" "$deb_arch" "$pkg" "$deb" >> "$MANIFEST"
+        "$STOCK_VERSION" "$PATCHED_VERSION" "$OS_ID" "$OS_VER" "$deb_arch" "$pkg" "$safe_deb" >> "$MANIFEST"
 done
 
 LC_ALL=C sort -u -o "$MANIFEST" "$MANIFEST"
